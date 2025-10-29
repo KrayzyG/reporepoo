@@ -63,6 +63,10 @@ builder.Services.AddScoped<IClubService, ClubService>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddScoped<IOrganizerService, OrganizerService>();
 
+builder.Services.AddScoped<IFacultyService, FacultyService>();
+builder.Services.AddScoped<IAcademicClassService, AcademicClassService>();
+builder.Services.AddScoped<ISemesterService, SemesterService>();
+
 // Cấu hình Cloudinary
 builder.Services.Configure<CloudinarySetting>(
     builder.Configuration.GetSection("CloudinarySettings")
@@ -125,6 +129,21 @@ app.UseAuthorization();
 app.UseHttpsRedirection();
 
 app.MapControllers();
+
+// Basic helper endpoints for quick verification in browser
+// - GET /__env returns current environment name (Development/Production)
+// - GET / redirects to Swagger UI when in Development so root won't 404
+app.MapGet("/__env", (HttpContext ctx) => Results.Text(app.Environment.EnvironmentName));
+
+app.MapGet("/", (HttpContext ctx) =>
+{
+    if (app.Environment.IsDevelopment())
+    {
+        return Results.Redirect("/swagger/index.html");
+    }
+
+    return Results.Text("No root page. Use API endpoints or enable Swagger in Development.");
+});
 
 app.Run();
 
